@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos de Control X-barra y R - Gráficas Funcionales</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #4a6fa5;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #5d6d7e;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .scenario {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .scenario h3 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .data-section, .calculations {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .data-table th {
+            background-color: #4a6fa5;
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .data-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table input {
+            width: 70px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .data-table input:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .data-table .mean-cell, .data-table .range-cell {
+            background-color: #e8f4fd;
+            font-weight: bold;
+        }
+        
+        .config-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #eef7ff;
+            border-radius: 8px;
+        }
+        
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .config-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .config-item label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        .config-item input, .config-item select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 150px;
+        }
+        
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #3498db;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border-radius: 3px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button i {
+            font-size: 1.2rem;
+        }
+        
+        button:hover {
+            background-color: #3a5a80;
+        }
+        
+        button#add-day-btn {
+            background-color: #2ecc71;
+        }
+        
+        button#add-day-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        button#remove-day-btn {
+            background-color: #e74c3c;
+        }
+        
+        button#remove-day-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        button#reset-btn {
+            background-color: #7f8c8d;
+        }
+        
+        button#reset-btn:hover {
+            background-color: #6c7b7d;
+        }
+        
+        button#add-sample-btn {
+            background-color: #9b59b6;
+        }
+        
+        button#add-sample-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        button#remove-sample-btn {
+            background-color: #f39c12;
+        }
+        
+        button#remove-sample-btn:hover {
+            background-color: #d68910;
+        }
+        
+        button#calculate-btn {
+            background-color: #3498db;
+        }
+        
+        button#calculate-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .instructions {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffb300;
+        }
+        
+        .instructions h3 {
+            color: #ff8f00;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            background-color: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .edit-notice {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .editable {
+            background-color: #fffde7 !important;
+        }
+        
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Control Estadístico de Procesos - Gráficas Funcionales</h1>
+            <p class="description">Gr&aacute;ficos de Control X-barra y R con c&aacute;lculos y gr&aacute;ficos funcionales</p>
+        </header>
+        
+        <div class="scenario">
+            <h3>Situación del problema</h3>
+            <p>Se monitorea el diámetro (mm) de piezas fabricadas. Se toman 5 muestras por día durante 4 días:</p>
+            <p><strong>Día 1:</strong> 10.1, 10.0, 10.2, 9.9, 10.1</p>
+            <p><strong>Día 2:</strong> 10.2, 10.1, 9.8, 10.0, 10.1</p>
+            <p><strong>Día 3:</strong> 10.0, 9.9, 10.1, 10.2, 10.0</p>
+            <p><strong>Día 4:</strong> 9.8, 10.1, 10.0, 10.2, 9.9</p>
+            <div class="edit-notice">
+                <i class="fas fa-edit"></i> Puedes editar cualquier valor en la tabla. Los cambios se reflejarán automáticamente en los cálculos y gráficos.
+            </div>
+        </div>
+        
+        <div class="error-message" id="error-message">
+            <!-- Mensajes de error aparecerán aquí -->
+        </div>
+        
+        <div class="content">
+            <div class="data-section">
+                <h2>Datos de Muestras por Día</h2>
+                
+                <div class="config-section">
+                    <h3>Configuración</h3>
+                    <div class="config-row">
+                        <div class="config-item">
+                            <label for="sample-size">Tamaño de muestra (n):</label>
+                            <select id="sample-size">
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5" selected>5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
+                        <div class="config-item">
+                            <label for="day-count">Número de días (k):</label>
+                            <input type="number" id="day-count" min="2" max="20" value="4">
+                        </div>
+                        <div class="config-item">
+                            <label for="decimal-places">Decimales:</label>
+                            <select id="decimal-places">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table" id="data-table">
+                    <thead>
+                        <tr>
+                            <th>Día</th>
+                            <!-- Las columnas de muestra se generarán dinámicamente -->
+                            <th>Media (X̄)</th>
+                            <th>Rango (R)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div class="controls">
+                    <button id="add-day-btn">
+                        <i class="fas fa-plus-circle"></i> Agregar Día
+                    </button>
+                    <button id="remove-day-btn">
+                        <i class="fas fa-minus-circle"></i> Eliminar Día
+                    </button>
+                    <button id="add-sample-btn">
+                        <i class="fas fa-plus-square"></i> Agregar Muestra
+                    </button>
+                    <button id="remove-sample-btn">
+                        <i class="fas fa-minus-square"></i> Eliminar Muestra
+                    </button>
+                    <button id="calculate-btn">
+                        <i class="fas fa-chart-line"></i> Calcular y Graficar
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h3>Instrucciones (Carta X-barra y R)</h3>
+                    <ol>
+                        <li>Calcular la media y el rango de cada día.</li>
+                        <li>Calcular la media global (línea central) y los límites de control (LCI y LCS) para medias.</li>
+                        <li>Dibujar gráfico con:
+                            <ul>
+                                <li>Eje horizontal: días (1, 2, 3, 4)</li>
+                                <li>Eje vertical: media del diámetro</li>
+                                <li>Línea central (LC) y límites de control (superior e inferior)</li>
+                                <li>Marcar los puntos (medias por día) y unirlos</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="calculations">
+                <h2>Resultados y Cálculos</h2>
+                
+                <div class="formula">
+                    <strong>Media por día (X̄):</strong> X̄ = Σx / n<br>
+                    <strong>Rango por día (R):</strong> R = Valor máximo - Valor mínimo<br>
+                    <strong>Media global (X̄̄):</strong> X̄̄ = ΣX̄ / k<br>
+                    <strong>Rango promedio (R̄):</strong> R̄ = ΣR / k
+                </div>
+                
+                <div class="formula">
+                    <strong>Límites de control para X-barra:</strong><br>
+                    LCS = X̄̄ + A₂ × R̄<br>
+                    LCI = X̄̄ - A₂ × R̄<br>
+                </div>
+                
+                <div class="formula">
+                    <strong>Límites de control para R:</strong><br>
+                    LCS = D₄ × R̄<br>
+                    LCI = D₃ × R̄<br>
+                </div>
+                
+                <div class="results-grid" id="results-container">
+                    <!-- Los resultados se llenarán con JavaScript -->
+                </div>
+                
+                <div class="config-section">
+                    <h3>Constantes de Control</h3>
+                    <div class="config-row">
+                        <div class="config-item">
+                            <label for="A2-value">A₂:</label>
+                            <input type="number" id="A2-value" step="0.001" value="0.577">
+                        </div>
+                        <div class="config-item">
+                            <label for="D3-value">D₃:</label>
+                            <input type="number" id="D3-value" step="0.001" value="0">
+                        </div>
+                        <div class="config-item">
+                            <label for="D4-value">D₄:</label>
+                            <input type="number" id="D4-value" step="0.001" value="2.114">
+                        </div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-item">
+                            <label for="auto-constants">Calcular constantes automáticamente:</label>
+                            <select id="auto-constants">
+                                <option value="auto" selected>Automático (según n)</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="reset-btn">
+                        <i class="fas fa-redo"></i> Restaurar Valores
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <h3 class="chart-title">Gr&aacute;fico de Control X-barra</h3>
+            <div class="chart-wrapper">
+                <canvas id="xbar-chart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <h3 class="chart-title">Gr&aacute;fico de Control R (Rango)</h3>
+            <div class="chart-wrapper">
+                <canvas id="r-chart"></canvas>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #3498db;"></div>
+                <span>Media por día (X̄)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #2ecc71;"></div>
+                <span>Media global (X̄̄) - Línea Central</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #e74c3c;"></div>
+                <span>Límite de Control Superior (LCS)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #f39c12;"></div>
+                <span>Límite de Control Inferior (LCI)</span>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Herramienta de Control Estadístico de Procesos - Gráficos X-barra y R con Gráficas Funcionales</p>
+            <p>Las constantes A₂, D₃ y D₄ se ajustan automáticamente según el tamaño de muestra</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Datos iniciales del problema
+        const initialData = [
+            [10.1, 10.0, 10.2, 9.9, 10.1],  // Día 1
+            [10.2, 10.1, 9.8, 10.0, 10.1],  // Día 2
+            [10.0, 9.9, 10.1, 10.2, 10.0],  // Día 3
+            [9.8, 10.1, 10.0, 10.2, 9.9]    // Día 4
+        ];
+
+        // Tabla de constantes de control para diferentes tamaños de muestra
+        const controlConstants = {
+            2: { A2: 1.880, D3: 0, D4: 3.267 },
+            3: { A2: 1.023, D3: 0, D4: 2.574 },
+            4: { A2: 0.729, D3: 0, D4: 2.282 },
+            5: { A2: 0.577, D3: 0, D4: 2.114 },
+            6: { A2: 0.483, D3: 0, D4: 2.004 },
+            7: { A2: 0.419, D3: 0.076, D4: 1.924 },
+            8: { A2: 0.373, D3: 0.136, D4: 1.864 },
+            9: { A2: 0.337, D3: 0.184, D4: 1.816 },
+            10: { A2: 0.308, D3: 0.223, D4: 1.777 }
+        };
+        
+        // Variables globales
+        let sampleData = JSON.parse(JSON.stringify(initialData)); // Copia profunda de los datos iniciales
+        let xbarChart = null;
+        let rChart = null;
+        let sampleSize = 5;
+        let dayCount = 4;
+        let decimalPlaces = 2;
+        
+        // Función para mostrar error
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Función para calcular la media de un array
+        function calculateMean(values) {
+            const sum = values.reduce((acc, val) => acc + parseFloat(val), 0);
+            return sum / values.length;
+        }
+        
+        // Función para calcular el rango de un array
+        function calculateRange(values) {
+            const numericValues = values.map(v => parseFloat(v));
+            const max = Math.max(...numericValues);
+            const min = Math.min(...numericValues);
+            return max - min;
+        }
+        
+        // Función para redondear según configuración
+        function roundNumber(num) {
+            return Math.round(num * Math.pow(10, decimalPlaces)) / Math.pow(10, decimalPlaces);
+        }
+        
+        // Función para formatear números con decimales
+        function formatNumber(num) {
+            return roundNumber(num).toFixed(decimalPlaces);
+        }
+        
+        // Función para actualizar constantes según tamaño de muestra
+        function updateConstants() {
+            const autoConstants = document.getElementById('auto-constants').value === 'auto';
+            
+            if (autoConstants && controlConstants[sampleSize]) {
+                const constants = controlConstants[sampleSize];
+                document.getElementById('A2-value').value = constants.A2;
+                document.getElementById('D3-value').value = constants.D3;
+                document.getElementById('D4-value').value = constants.D4;
+            }
+        }
+        
+        // Función para obtener constantes actuales
+        function getCurrentConstants() {
+            return {
+                A2: parseFloat(document.getElementById('A2-value').value),
+                D3: parseFloat(document.getElementById('D3-value').value),
+                D4: parseFloat(document.getElementById('D4-value').value)
+            };
+        }
+        
+        // Función para generar encabezados de la tabla
+        function generateTableHeaders() {
+            const table = document.getElementById('data-table');
+            const headerRow = table.querySelector('thead tr');
+            
+            // Limpiar encabezados existentes (excepto el primero y los dos últimos)
+            while (headerRow.children.length > 3) {
+                headerRow.removeChild(headerRow.children[1]);
+            }
+            
+            // Agregar encabezados para cada muestra
+            for (let i = 1; i <= sampleSize; i++) {
+                const th = document.createElement('th');
+                th.textContent = `Muestra ${i}`;
+                headerRow.insertBefore(th, headerRow.children[1]);
+            }
+        }
+        
+        // Función para llenar la tabla con datos
+        function populateTable() {
+            const tableBody = document.getElementById('table-body');
+            tableBody.innerHTML = '';
+            
+            // Asegurarse de que tenemos suficientes días
+            while (sampleData.length < dayCount) {
+                sampleData.push(Array(sampleSize).fill(10.0));
+            }
+            
+            // Reducir días si es necesario
+            if (sampleData.length > dayCount) {
+                sampleData = sampleData.slice(0, dayCount);
+            }
+            
+            // Ajustar tamaño de muestras en cada día
+            sampleData.forEach(dayData => {
+                while (dayData.length < sampleSize) {
+                    dayData.push(10.0);
+                }
+                if (dayData.length > sampleSize) {
+                    dayData.length = sampleSize;
+                }
+            });
+            
+            // Generar filas de la tabla
+            sampleData.forEach((dayData, dayIndex) => {
+                const mean = calculateMean(dayData);
+                const range = calculateRange(dayData);
+                
+                const row = document.createElement('tr');
+                
+                // Celda del día
+                const dayCell = document.createElement('td');
+                dayCell.textContent = dayIndex + 1;
+                row.appendChild(dayCell);
+                
+                // Celdas para cada muestra
+                dayData.forEach((sampleValue, sampleIndex) => {
+                    const cell = document.createElement('td');
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = '0.1';
+                    input.value = sampleValue;
+                    input.dataset.day = dayIndex;
+                    input.dataset.sample = sampleIndex;
+                    input.classList.add('editable');
+                    
+                    input.addEventListener('change', function() {
+                        const dayIdx = parseInt(this.dataset.day);
+                        const sampleIdx = parseInt(this.dataset.sample);
+                        const newValue = parseFloat(this.value) || 0;
+                        
+                        sampleData[dayIdx][sampleIdx] = newValue;
+                        calculateAndGraph();
+                    });
+                    
+                    input.addEventListener('keyup', function() {
+                        const dayIdx = parseInt(this.dataset.day);
+                        const sampleIdx = parseInt(this.dataset.sample);
+                        const newValue = parseFloat(this.value) || 0;
+                        
+                        sampleData[dayIdx][sampleIdx] = newValue;
+                        calculateAndGraph();
+                    });
+                    
+                    cell.appendChild(input);
+                    row.appendChild(cell);
+                });
+                
+                // Celda de media
+                const meanCell = document.createElement('td');
+                meanCell.textContent = formatNumber(mean);
+                meanCell.classList.add('mean-cell');
+                row.appendChild(meanCell);
+                
+                // Celda de rango
+                const rangeCell = document.createElement('td');
+                rangeCell.textContent = formatNumber(range);
+                rangeCell.classList.add('range-cell');
+                row.appendChild(rangeCell);
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Actualizar constantes según tamaño de muestra
+            updateConstants();
+        }
+        
+        // Función para calcular resultados
+        function calculateResults() {
+            // Calcular medias y rangos por día
+            const dailyMeans = sampleData.map(dayData => calculateMean(dayData));
+            const dailyRanges = sampleData.map(dayData => calculateRange(dayData));
+            
+            // Calcular media global y rango promedio
+            const globalMean = calculateMean(dailyMeans);
+            const averageRange = calculateMean(dailyRanges);
+            
+            // Obtener constantes actuales
+            const constants = getCurrentConstants();
+            
+            // Calcular límites de control para X-barra
+            const xbarUCL = globalMean + constants.A2 * averageRange;
+            const xbarLCL = globalMean - constants.A2 * averageRange;
+            
+            // Calcular límites de control para R
+            const rUCL = constants.D4 * averageRange;
+            const rLCL = constants.D3 * averageRange;
+            
+            return {
+                dailyMeans: dailyMeans.map(m => roundNumber(m)),
+                dailyRanges: dailyRanges.map(r => roundNumber(r)),
+                globalMean: roundNumber(globalMean),
+                averageRange: roundNumber(averageRange),
+                xbarUCL: roundNumber(xbarUCL),
+                xbarLCL: roundNumber(xbarLCL),
+                rUCL: roundNumber(rUCL),
+                rLCL: roundNumber(rLCL),
+                constants: constants,
+                sumMeans: dailyMeans.reduce((a, b) => a + b, 0),
+                sumRanges: dailyRanges.reduce((a, b) => a + b, 0)
+            };
+        }
+        
+        // Función para mostrar resultados
+        function displayResults(results) {
+            const resultsContainer = document.getElementById('results-container');
+            
+            resultsContainer.innerHTML = `
+                <div class="result-card">
+                    <div class="result-title">Media Global (X̄̄)</div>
+                    <div class="result-value">${formatNumber(results.globalMean)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">ΣX̄ = ${formatNumber(results.sumMeans)}, k = ${dayCount}</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Rango Promedio (R̄)</div>
+                    <div class="result-value">${formatNumber(results.averageRange)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">ΣR = ${formatNumber(results.sumRanges)}, k = ${dayCount}</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">LCS X-barra</div>
+                    <div class="result-value">${formatNumber(results.xbarUCL)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">X̄̄ + A₂×R̄</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">LCI X-barra</div>
+                    <div class="result-value">${formatNumber(results.xbarLCL)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">X̄̄ - A₂×R̄</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">LCS Rango</div>
+                    <div class="result-value">${formatNumber(results.rUCL)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">D₄×R̄</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">LCI Rango</div>
+                    <div class="result-value">${formatNumber(results.rLCL)}</div>
+                    <div style="font-size: 0.8rem; color: #666;">D₃×R̄</div>
+                </div>
+            `;
+        }
+        
+        // Función para crear o actualizar gráfico X-barra
+        function createOrUpdateXbarChart(results) {
+            const ctx = document.getElementById('xbar-chart');
+            
+            const days = Array.from({length: sampleData.length}, (_, i) => `Día ${i+1}`);
+            const globalMeanLine = Array(days.length).fill(results.globalMean);
+            const uclLine = Array(days.length).fill(results.xbarUCL);
+            const lclLine = Array(days.length).fill(results.xbarLCL);
+            
+            // Determinar límites del gráfico
+            const allValues = [...results.dailyMeans, results.xbarUCL, results.xbarLCL, results.globalMean];
+            const minValue = Math.min(...allValues) - 0.1;
+            const maxValue = Math.max(...allValues) + 0.1;
+            
+            if (xbarChart) {
+                // Actualizar gráfico existente
+                xbarChart.data.labels = days;
+                xbarChart.data.datasets[0].data = results.dailyMeans;
+                xbarChart.data.datasets[1].data = globalMeanLine;
+                xbarChart.data.datasets[2].data = uclLine;
+                xbarChart.data.datasets[3].data = lclLine;
+                xbarChart.options.scales.y.min = minValue;
+                xbarChart.options.scales.y.max = maxValue;
+                xbarChart.update();
+            } else {
+                // Crear nuevo gráfico
+                xbarChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: days,
+                        datasets: [
+                            {
+                                label: 'Media por día (X̄)',
+                                data: results.dailyMeans,
+                                borderColor: '#3498db',
+                                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.1,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBackgroundColor: '#3498db'
+                            },
+                            {
+                                label: 'Media global (X̄̄) - Línea Central',
+                                data: globalMeanLine,
+                                borderColor: '#2ecc71',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Límite de Control Superior (LCS)',
+                                data: uclLine,
+                                borderColor: '#e74c3c',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Límite de Control Inferior (LCI)',
+                                data: lclLine,
+                                borderColor: '#f39c12',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Diámetro (mm)'
+                                },
+                                min: minValue,
+                                max: maxValue
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Día'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: `Gráfico de Control X-barra (n=${sampleSize})`,
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += formatNumber(context.parsed.y) + ' mm';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Función para crear o actualizar gráfico R
+        function createOrUpdateRChart(results) {
+            const ctx = document.getElementById('r-chart');
+            
+            const days = Array.from({length: sampleData.length}, (_, i) => `Día ${i+1}`);
+            const averageRangeLine = Array(days.length).fill(results.averageRange);
+            const rUclLine = Array(days.length).fill(results.rUCL);
+            const rLclLine = Array(days.length).fill(results.rLCL);
+            
+            // Determinar límites del gráfico
+            const allValues = [...results.dailyRanges, results.rUCL, results.rLCL, results.averageRange];
+            const maxValue = Math.max(...allValues) + 0.1;
+            
+            if (rChart) {
+                // Actualizar gráfico existente
+                rChart.data.labels = days;
+                rChart.data.datasets[0].data = results.dailyRanges;
+                rChart.data.datasets[1].data = averageRangeLine;
+                rChart.data.datasets[2].data = rUclLine;
+                rChart.data.datasets[3].data = rLclLine;
+                rChart.options.scales.y.max = maxValue;
+                rChart.update();
+            } else {
+                // Crear nuevo gráfico
+                rChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: days,
+                        datasets: [
+                            {
+                                label: 'Rango por día (R)',
+                                data: results.dailyRanges,
+                                borderColor: '#9b59b6',
+                                backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.1,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBackgroundColor: '#9b59b6'
+                            },
+                            {
+                                label: 'Rango promedio (R̄) - Línea Central',
+                                data: averageRangeLine,
+                                borderColor: '#2ecc71',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Límite de Control Superior (LCS)',
+                                data: rUclLine,
+                                borderColor: '#e74c3c',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Límite de Control Inferior (LCI)',
+                                data: rLclLine,
+                                borderColor: '#f39c12',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Rango (mm)'
+                                },
+                                min: 0,
+                                max: maxValue
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Día'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: `Gráfico de Control R (Rango) (n=${sampleSize})`,
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += formatNumber(context.parsed.y) + ' mm';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Función principal para calcular y graficar
+        function calculateAndGraph() {
+            try {
+                const results = calculateResults();
+                displayResults(results);
+                createOrUpdateXbarChart(results);
+                createOrUpdateRChart(results);
+            } catch (error) {
+                showError(`Error al calcular o graficar: ${error.message}`);
+                console.error(error);
+            }
+        }
+        
+        // Función para agregar un día
+        function addDay() {
+            dayCount++;
+            document.getElementById('day-count').value = dayCount;
+            
+            // Agregar un nuevo día con valores predeterminados
+            sampleData.push(Array(sampleSize).fill(10.0));
+            
+            generateTableHeaders();
+            populateTable();
+            calculateAndGraph();
+        }
+        
+        // Función para eliminar un día
+        function removeDay() {
+            if (dayCount > 2) {
+                dayCount--;
+                document.getElementById('day-count').value = dayCount;
+                
+                // Eliminar el último día
+                sampleData.pop();
+                
+                generateTableHeaders();
+                populateTable();
+                calculateAndGraph();
+            } else {
+                showError('Debe haber al menos 2 días para el cálculo.');
+            }
+        }
+        
+        // Función para agregar una muestra
+        function addSample() {
+            if (sampleSize < 10) {
+                sampleSize++;
+                document.getElementById('sample-size').value = sampleSize;
+                
+                // Agregar una muestra a cada día
+                sampleData.forEach(dayData => {
+                    dayData.push(10.0);
+                });
+                
+                generateTableHeaders();
+                populateTable();
+                calculateAndGraph();
+            } else {
+                showError('El tamaño máximo de muestra es 10.');
+            }
+        }
+        
+        // Función para eliminar una muestra
+        function removeSample() {
+            if (sampleSize > 2) {
+                sampleSize--;
+                document.getElementById('sample-size').value = sampleSize;
+                
+                // Eliminar la última muestra de cada día
+                sampleData.forEach(dayData => {
+                    dayData.pop();
+                });
+                
+                generateTableHeaders();
+                populateTable();
+                calculateAndGraph();
+            } else {
+                showError('El tamaño mínimo de muestra es 2.');
+            }
+        }
+        
+        // Función para restaurar valores iniciales
+        function reset() {
+            sampleData = JSON.parse(JSON.stringify(initialData));
+            sampleSize = 5;
+            dayCount = 4;
+            decimalPlaces = 2;
+            
+            document.getElementById('sample-size').value = sampleSize;
+            document.getElementById('day-count').value = dayCount;
+            document.getElementById('decimal-places').value = decimalPlaces;
+            document.getElementById('auto-constants').value = 'auto';
+            
+            generateTableHeaders();
+            populateTable();
+            calculateAndGraph();
+        }
+        
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar eventos para controles de configuración
+            document.getElementById('sample-size').addEventListener('change', function() {
+                sampleSize = parseInt(this.value);
+                
+                // Ajustar datos al nuevo tamaño de muestra
+                sampleData.forEach(dayData => {
+                    if (dayData.length < sampleSize) {
+                        // Agregar muestras si es necesario
+                        while (dayData.length < sampleSize) {
+                            dayData.push(10.0);
+                        }
+                    } else if (dayData.length > sampleSize) {
+                        // Eliminar muestras si es necesario
+                        dayData.length = sampleSize;
+                    }
+                });
+                
+                generateTableHeaders();
+                populateTable();
+                calculateAndGraph();
+            });
+            
+            document.getElementById('day-count').addEventListener('change', function() {
+                const newDayCount = parseInt(this.value);
+                
+                if (newDayCount >= 2 && newDayCount <= 20) {
+                    dayCount = newDayCount;
+                    
+                    // Ajustar número de días
+                    if (sampleData.length < dayCount) {
+                        while (sampleData.length < dayCount) {
+                            sampleData.push(Array(sampleSize).fill(10.0));
+                        }
+                    } else if (sampleData.length > dayCount) {
+                        sampleData.length = dayCount;
+                    }
+                    
+                    generateTableHeaders();
+                    populateTable();
+                    calculateAndGraph();
+                } else {
+                    showError('El número de días debe estar entre 2 y 20.');
+                    this.value = dayCount;
+                }
+            });
+            
+            document.getElementById('decimal-places').addEventListener('change', function() {
+                decimalPlaces = parseInt(this.value);
+                calculateAndGraph();
+            });
+            
+            document.getElementById('auto-constants').addEventListener('change', function() {
+                updateConstants();
+                calculateAndGraph();
+            });
+            
+            document.getElementById('A2-value').addEventListener('change', calculateAndGraph);
+            document.getElementById('D3-value').addEventListener('change', calculateAndGraph);
+            document.getElementById('D4-value').addEventListener('change', calculateAndGraph);
+            
+            // Configurar eventos para botones
+            document.getElementById('add-day-btn').addEventListener('click', addDay);
+            document.getElementById('remove-day-btn').addEventListener('click', removeDay);
+            document.getElementById('add-sample-btn').addEventListener('click', addSample);
+            document.getElementById('remove-sample-btn').addEventListener('click', removeSample);
+            document.getElementById('calculate-btn').addEventListener('click', calculateAndGraph);
+            document.getElementById('reset-btn').addEventListener('click', reset);
+            
+            // Inicializar la aplicación
+            generateTableHeaders();
+            populateTable();
+            calculateAndGraph();
+            
+            // También calcular cuando se modifique cualquier valor en la tabla
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('editable')) {
+                    calculateAndGraph();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
